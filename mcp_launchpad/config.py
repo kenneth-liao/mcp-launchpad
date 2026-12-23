@@ -41,7 +41,7 @@ class ServerConfig:
 
     Supports three transport types:
     - stdio: Local process-based servers (command + args)
-    - http: Remote HTTP-based servers (url + optional headers)
+    - http or streamable-http: Remote Streamable HTTP servers (url + optional headers)
     - sse: Remote SSE-based servers(url + args?)
     """
 
@@ -51,7 +51,7 @@ class ServerConfig:
     args: list[str] = field(default_factory=list)
     env: dict[str, str] = field(default_factory=dict)
     # HTTP transport fields
-    server_type: str = "stdio"  # "stdio" or "http"
+    server_type: str = "stdio"
     url: str = ""
     headers: dict[str, str] = field(default_factory=dict)
     # OAuth fields (for HTTP servers)
@@ -63,7 +63,7 @@ class ServerConfig:
 
     def is_http(self) -> bool:
         """Check if this is an HTTP-based server."""
-        return self.server_type in ("http", "sse")
+        return self.server_type in ("http", "streamable-http", "sse")
 
     def is_sse(self) -> bool:
         """Check if this is a legacy SSE server (not streamable HTTP)."""
@@ -275,7 +275,7 @@ def parse_server_config(name: str, data: dict[str, Any]) -> ServerConfig:
 
     Supports both stdio and HTTP transport types:
     - stdio (default): Uses command, args, env
-    - http: Uses url, headers, and optional OAuth fields
+    - http, streamable-http, or sse: Uses url, headers, and optional OAuth fields
     """
     server_type = data.get("type", "stdio")
 
