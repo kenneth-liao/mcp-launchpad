@@ -276,7 +276,7 @@ HTTP servers connect to remote MCP endpoints over HTTP.
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| `type` | Yes | Must be `"http"` |
+| `type` | Yes | `"http"` or `"streamable-http"` (the spelling used by [Agent Plugins](https://agent-plugins.org/schemas/1.0.0/mcp.schema.json)) |
 | `url` | Yes | Full URL to the MCP endpoint |
 | `headers` | No | HTTP headers (supports `${VAR}` syntax) |
 

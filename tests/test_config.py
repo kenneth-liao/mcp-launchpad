@@ -910,7 +910,8 @@ class TestLoadConfig:
         assert "custom" in config.servers
         assert config.servers["custom"].command == "custom-cmd"
 
-    def test_load_http_type_server(self, tmp_path: Path, monkeypatch):
+    @pytest.mark.parametrize("server_type", ["http", "streamable-http"])
+    def test_load_http_type_server(self, tmp_path: Path, monkeypatch, server_type: str):
         """Test loading HTTP type server from config file."""
         monkeypatch.chdir(tmp_path)
         import mcp_launchpad.config as config_module
@@ -920,7 +921,7 @@ class TestLoadConfig:
         config_data = {
             "mcpServers": {
                 "supabase": {
-                    "type": "http",
+                    "type": server_type,
                     "url": "https://mcp.supabase.com/mcp?project_ref=abc123",
                     "headers": {"Authorization": "Bearer ${SUPABASE_TOKEN}"},
                 },
@@ -938,8 +939,9 @@ class TestLoadConfig:
         # Check HTTP server
         assert "supabase" in config.servers
         supabase = config.servers["supabase"]
-        assert supabase.server_type == "http"
+        assert supabase.server_type == server_type
         assert supabase.is_http() is True
+        assert supabase.is_sse() is False
         assert supabase.url == "https://mcp.supabase.com/mcp?project_ref=abc123"
         assert supabase.headers == {"Authorization": "Bearer ${SUPABASE_TOKEN}"}
 
